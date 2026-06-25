@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>여행 사진 지도 · Travel Photo Map</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>📸 여행 사진 지도</h1>
+    <p class="subtitle">사진을 올리면 촬영 위치를 카카오맵에 표시해 드려요</p>
+  </header>
+
+  <main class="layout">
+    <!-- 왼쪽: 업로드 + 사진 목록 -->
+    <aside class="sidebar">
+      <label id="dropzone" class="dropzone" for="fileInput">
+        <input id="fileInput" type="file" accept="image/*" multiple hidden />
+        <div class="dropzone-inner">
+          <span class="dropzone-icon">⬆️</span>
+          <strong>사진을 끌어다 놓거나 클릭</strong>
+          <small>위치 정보(GPS)가 담긴 사진을 올려주세요</small>
+        </div>
+      </label>
+
+      <div id="status" class="status" hidden></div>
+
+      <ul id="photoList" class="photo-list"></ul>
+    </aside>
+
+    <!-- 오른쪽: 지도 -->
+    <section class="map-wrap">
+      <div id="map" class="map"></div>
+      <div id="mapNotice" class="map-notice">
+        지도를 불러오는 중입니다…
+      </div>
+    </section>
+  </main>
+
+  <!-- EXIF 파싱 라이브러리 (GPS 추출) -->
+  <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
+  <!--
+    카카오맵 SDK.
+    아래 appkey 를 본인의 JavaScript 키로 교체하세요. (config.js 참고)
+    autoload=false 로 두고 app.js 에서 kakao.maps.load() 로 직접 초기화합니다.
+  -->
+  <script src="config.js"></script>
+  <script>
+    // config.js 의 KAKAO_JS_KEY 를 사용해 SDK 를 동적으로 로드
+    (function loadKakaoSdk() {
+      var key = window.KAKAO_JS_KEY;
+      if (!key || key === "YOUR_KAKAO_JAVASCRIPT_KEY") {
+        return; // app.js 에서 안내 메시지를 띄움
+      }
+      var s = document.createElement("script");
+      s.src =
+        "https://dapi.kakao.com/v2/maps/sdk.js?appkey=" +
+        key +
+        "&libraries=services&autoload=false";
+      s.onload = function () {
+        window.__kakaoSdkReady = true;
+        document.dispatchEvent(new Event("kakao-sdk-loaded"));
+      };
+      document.head.appendChild(s);
+    })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
